@@ -1,3 +1,5 @@
+> **Archived task pack.** Task 67 (publish recovery, May 2026) is closed. PRs #68–#70 merged. This directory is not current operations guidance. Index: [docs/archive](../README.md).
+
 # Task 67 - STATE
 - phase: 1-done
 - issue: #67

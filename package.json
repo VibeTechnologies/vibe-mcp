@@ -108,7 +108,8 @@
     "LICENSE",
     "README.md",
     "dist",
-    "docs/chrome-devtools-relay.md",
+    "docs/README.md",
+    "docs/architecture.md",
     "docs/openclaw-local-browser.md",
     "openclaw",
     "server.json"

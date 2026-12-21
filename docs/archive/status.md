@@ -1,3 +1,5 @@
+> **Archived scratch note.** The checklist below tracked the direct HTTP connector docs pass (PR #142). Current setup is [README.md](../../README.md). This file is not an active guide.
+
 # status — public MCP docs aligned to the direct HTTP connector
 
 ```

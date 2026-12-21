@@ -12,7 +12,7 @@ Facts from production debugging that must not be forgotten.
 - The relay has one active extension socket and many agent sockets.
 - When replacing the extension socket, stale `close` events from the old socket must be ignored.
 - If stale `close` sets `extensionWs = null`, agents will fail `call_tool` with `No extension connected` even while tools are still being broadcast.
-- Extension socket race fix lives in [src/relay.ts](/Users/engineer/workspace/vibebrowser/vibe-mcp/src/relay.ts).
+- Extension socket race fix lives in [src/relay.ts](src/relay.ts).
 
 ### "Extension reconnecting" errors (root-caused AGE-10 / AGE-133, fixed in #143 + #144)
 
@@ -59,8 +59,7 @@ before assuming the relay is broken. Do not flip this automatically; it changes
 the browser's exposure posture and is the user's call.
 
 Full forensic write-up with every probe and timestamped measurement: the
-`investigation` document on [AGE-10](/AGE/issues/AGE-10) (frozen; live re-home
-is [AGE-133](/AGE/issues/AGE-133)).
+`investigation` document on AGE-10 (frozen; live re-home is AGE-133).
 
 ## What Counts as Real E2E
 

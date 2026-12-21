@@ -459,12 +459,12 @@ async function main() {
     // TEST 9: `vibebrowser-cli upload <ref> <path>` maps extension payload schema
     // =================================================================
     {
-      const { data, elapsed } = await runCli(['upload', 'A7', 'docs/chrome-devtools-relay.md']);
+      const { data, elapsed } = await runCli(['upload', 'A7', 'docs/architecture.md']);
       assert(data.ok === true, `upload not ok: ${JSON.stringify(data)}`);
-      const expectedBase64 = readFileSync(resolve(PACKAGE_ROOT, 'docs/chrome-devtools-relay.md')).toString('base64');
+      const expectedBase64 = readFileSync(resolve(PACKAGE_ROOT, 'docs/architecture.md')).toString('base64');
       assert(data.tool === 'file_upload', `upload used wrong tool: ${JSON.stringify(data)}`);
       const echoed = JSON.parse(data.raw?.content?.[0]?.text ?? '{}');
-      assert(echoed.args?.file?.filename === 'chrome-devtools-relay.md', `upload filename mismatch: ${JSON.stringify(data)}`);
+      assert(echoed.args?.file?.filename === 'architecture.md', `upload filename mismatch: ${JSON.stringify(data)}`);
       assert(echoed.args?.file?.mimeType === 'text/markdown', `upload mimeType mismatch: ${JSON.stringify(data)}`);
       assert(echoed.args?.file?.contentBase64 === expectedBase64, `upload content payload mismatch: ${JSON.stringify(data)}`);
       console.log(`  upload-e:${elapsed}ms (budget: ${MAX_CLI_MS}ms) — extension payload ✓`);
@@ -474,11 +474,11 @@ async function main() {
     // TEST 10: `vibebrowser-cli upload <ref> <path>` maps devtools path schema
     // =================================================================
     {
-      const { data, elapsed } = await runCli(['--session', SESSION_B, 'upload', 'A7', 'docs/chrome-devtools-relay.md']);
+      const { data, elapsed } = await runCli(['--session', SESSION_B, 'upload', 'A7', 'docs/architecture.md']);
       assert(data.ok === true, `upload not ok: ${JSON.stringify(data)}`);
       assert(data.tool === 'upload_file', `upload used wrong tool: ${JSON.stringify(data)}`);
       const echoed = JSON.parse(data.raw?.content?.[0]?.text ?? '{}');
-      assert(echoed.args?.filePath === 'docs/chrome-devtools-relay.md', `upload filePath mismatch: ${JSON.stringify(data)}`);
+      assert(echoed.args?.filePath === 'docs/architecture.md', `upload filePath mismatch: ${JSON.stringify(data)}`);
       console.log(`  upload-d:${elapsed}ms (budget: ${MAX_CLI_MS}ms) — devtools path ✓`);
     }
 

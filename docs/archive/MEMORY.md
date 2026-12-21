@@ -1,3 +1,5 @@
+> **Archived agent scratch.** The HTTP `onclose` fix described below is in `src/server.ts`. Current architecture and operations live under [docs/](../README.md).
+
 # MEMORY.md — vibe-mcp
 
 ## Purpose

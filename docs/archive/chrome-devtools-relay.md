@@ -1,3 +1,5 @@
+> **Archived design — not the running system.** This note describes an unimplemented relay (`relay.vibebrowser.com`, a separate access token, Fly.io or AKS, and the AnomalyBrowser repository). Current behavior is in [docs/architecture.md](../architecture.md): the extension dials out to `wss://relay.api.vibebrowser.app/<uuid>`, and that UUID is the sole bearer credential.
+
 # Chrome DevTools Relay — System Design
 
 > ⚠️ **Security:** A relay URL/UUID (`wss://relay.api.vibebrowser.app/<uuid>`) grants **live control of your browser session** (read tabs, screenshots, page content). For the standard `vibebrowser-mcp`/`vibebrowser-cli` relay connection, this UUID is the *sole* bearer credential — treat it like a password, and regenerate it in extension Settings if exposed. Any example UUIDs are placeholders (`00000000-0000-0000-0000-000000000000`) and are not routable. (The separate cloud REST API design described below, for OpenClaw skills/CI callers hitting `relay.vibebrowser.com`, uses its own bearer token — that is a distinct mechanism from the agent's wss relay connection.)

@@ -9,8 +9,8 @@
  *     user-facing docs (negations such as "no OAuth" are allowed)
  *   - historical worklogs stay explicitly historical
  */
-import { readFileSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,7 +24,6 @@ const ok = (name, cond, detail = '') => {
 
 const HOSTED = 'https://relay.api.vibebrowser.app/mcp/';
 const readme = read('README.md');
-const status = read('status.md');
 const server = JSON.parse(read('server.json'));
 
 // 1. direct hosted URL present in README
@@ -66,7 +65,6 @@ const HIST_MARK = /(HISTORICAL INTERNAL NOTE|\*\*SUPERSEDED\.\*\*)/;
 // ACTIVE surfaces = things a user is expected to follow right now.
 const ACTIVE = [
   ['README.md', readme],
-  ['status.md', status],
   ['server.json', read('server.json')],
   ['openclaw/vibebrowser/SKILL.md', read('openclaw/vibebrowser/SKILL.md')],
   ['mcpb/manifest.json', read('mcpb/manifest.json')],
@@ -124,6 +122,114 @@ ok('server.json describes the migration', /Migration:/i.test(remote.variables?.s
 // 9. the historical submission pack marks its OAuth-first section superseded
 const pack = read('worklog/anthropic-submission-pack.md');
 ok('submission pack marks the OAuth-first section SUPERSEDED', pack.includes('**SUPERSEDED.**'));
+
+// 10. documentation index points at the canonical surfaces
+const index = read('docs/README.md');
+const indexTargets = [
+  ['../README.md', 'user setup'],
+  ['architecture.md', 'architecture'],
+  ['operations.md', 'operations'],
+  ['eval.md', 'evals'],
+  ['openclaw-local-browser.md', 'OpenClaw walkthrough'],
+  ['../openclaw/vibebrowser/SKILL.md', 'OpenClaw skill'],
+  ['../plugins/vibe-browser/README.md', 'Claude Code plugin'],
+  ['../plugins/vibe-browser/skills/setup/SKILL.md', 'plugin setup skill'],
+  ['../packages/cli/README.md', 'CLI package'],
+  ['../AGENTS.md', 'debugging rules'],
+  ['archive/README.md', 'archive'],
+];
+for (const [target, label] of indexTargets) {
+  ok(`docs/README.md links to ${label}`, index.includes(`](${target})`));
+}
+ok('stale relay design lives under docs/archive',
+  existsSync(join(root, 'docs/archive/chrome-devtools-relay.md'))
+  && !existsSync(join(root, 'docs/chrome-devtools-relay.md')));
+ok('scratch status.md is archived',
+  existsSync(join(root, 'docs/archive/status.md')) && !existsSync(join(root, 'status.md')));
+
+// 11. relative markdown links and same-repo anchors resolve.
+//     Hermetic: external URLs are not fetched.
+function walkMarkdown(dir, acc = []) {
+  for (const ent of readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name === 'node_modules' || ent.name === '.git' || ent.name === 'dist') continue;
+    const p = join(dir, ent.name);
+    if (ent.isDirectory()) walkMarkdown(p, acc);
+    else if (ent.name.endsWith('.md')) acc.push(p);
+  }
+  return acc;
+}
+
+function stripFences(text) {
+  return text.replace(/```[\s\S]*?```/g, '');
+}
+
+function headingSlug(raw) {
+  // GitHub keeps one hyphen per whitespace character, so "OpenClaw / Hermes"
+  // (slash removed, both spaces kept) is "openclaw--hermes", not one hyphen.
+  return raw
+    .replace(/`([^`]*)`/g, '$1')
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .trim()
+    .replace(/\s/g, '-');
+}
+
+function headingSlugs(text) {
+  const slugs = new Set();
+  const counts = new Map();
+  for (const line of stripFences(text).split('\n')) {
+    const match = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
+    if (!match) continue;
+    let slug = headingSlug(match[2]);
+    const seen = counts.get(slug) ?? 0;
+    counts.set(slug, seen + 1);
+    if (seen > 0) slug = `${slug}-${seen}`;
+    slugs.add(slug);
+  }
+  return slugs;
+}
+
+const slugCache = new Map();
+function slugsFor(file) {
+  if (!slugCache.has(file)) slugCache.set(file, headingSlugs(readFileSync(file, 'utf8')));
+  return slugCache.get(file);
+}
+
+const LINK = /!\[[^\]]*\]\(([^)]*)\)|\[[^\]]*\]\(([^)]*)\)/g;
+let brokenLinks = 0;
+for (const file of walkMarkdown(root)) {
+  const text = stripFences(readFileSync(file, 'utf8'));
+  const relFile = relative(root, file);
+  for (const match of text.matchAll(LINK)) {
+    const raw = (match[1] ?? match[2] ?? '').trim();
+    if (!raw) continue;
+    const dest = raw.replace(/^</, '').replace(/>$/, '').split(/\s+/)[0];
+    if (/^(https?:|mailto:|data:)/i.test(dest)) continue;
+    const hashAt = dest.indexOf('#');
+    const pathPart = hashAt === -1 ? dest : dest.slice(0, hashAt);
+    const hash = hashAt === -1 ? '' : decodeURIComponent(dest.slice(hashAt + 1));
+    const target = pathPart
+      ? resolve(dirname(file), pathPart)
+      : file;
+    const label = `${relFile} -> ${dest}`;
+    if (!existsSync(target)) {
+      brokenLinks += 1;
+      ok(`${label} resolves`, false, 'missing file');
+      continue;
+    }
+    if (!hash) continue;
+    if (!statSync(target).isFile() || !target.endsWith('.md')) {
+      brokenLinks += 1;
+      ok(`${label} resolves`, false, 'anchor on a non-markdown target');
+      continue;
+    }
+    if (!slugsFor(target).has(hash)) {
+      brokenLinks += 1;
+      ok(`${label} resolves`, false, 'missing heading');
+    }
+  }
+}
+ok('markdown links resolve', brokenLinks === 0, `${brokenLinks} broken`);
 
 for (const [name, pass] of checks) console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}`);
 if (fails.length) {

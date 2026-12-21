@@ -754,7 +754,8 @@ Apache-2.0
 ## Links
 
 - [Vibe AI Browser](https://vibebrowser.app) - Main product
-- [Documentation](https://docs.vibebrowser.app) - Full docs
+- [Documentation index](docs/README.md) - Architecture, operations, evals, OpenClaw, and debugging rules in this repo
+- [Documentation](https://docs.vibebrowser.app) - Product docs
 - [Chrome Extension](https://chromewebstore.google.com/detail/vibe-ai-web-agent/ajfjlohdpfgngdjfafhhcnpmijbbdgln) - Install extension
 - [GitHub Issues](https://github.com/VibeTechnologies/vibe-mcp/issues) - Report bugs
 - [npm Package](https://www.npmjs.com/package/@vibebrowser/mcp) - npm registry

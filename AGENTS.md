@@ -159,3 +159,7 @@ Full forensic write-up with every probe and timestamped measurement: the
   - score trend (`task_completion`)
   - judge comment for missing data points
   - correlation with local artifact logs in `../vibe/.test/.../logs/opencode-response.txt`
+
+## Secrets
+
+For runtime secrets, use the `secretsctl` skill against Bitwarden Secrets Manager project `vibebrowser`. Prefer `secretsctl run -- <cmd>` (or `list --keys` / `check`) so values never enter chat, commits, PRs, or logs, and treat the store as read-only unless the owner asks for a write.
